@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EnigMafia Player Hub & AI Agent</title>
+  <meta name="description" content="Minimalist EnigMafia Public Hub & Team Command Center.">
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Marked.js for Markdown Rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="public-mode">
+
+  <!-- Application Main Container -->
+  <div id="app" class="app-wrapper">
+
+    <!-- Top Navigation Bar -->
+    <header class="navbar">
+      <div class="nav-left">
+        <div class="brand-badge">
+          <i class="fa-solid fa-shield"></i>
+        </div>
+        <div class="nav-title-group">
+          <h1 id="nav-player-title">EnigMafia Hub</h1>
+          <span class="nav-subtitle" id="nav-mode-label">Public View</span>
+        </div>
+      </div>
+
+      <!-- Mode Switcher & Admin Controls -->
+      <div class="nav-right">
+        <!-- View Toggle (Only visible in Admin Mode) -->
+        <div class="mode-toggle-group" id="mode-toggle-group" style="display: none;">
+          <button class="mode-btn active" id="btn-view-admin"><i class="fa-solid fa-user-shield"></i> Admin Dashboard</button>
+          <button class="mode-btn" id="btn-view-public"><i class="fa-solid fa-eye"></i> Preview Public Hub</button>
+        </div>
+
+        <button class="btn btn-secondary btn-sm" id="btn-copy-public-link">
+          <i class="fa-solid fa-link"></i> Share Public Link
+        </button>
+      </div>
+    </header>
+
+    <!-- =========================================================================
+         VIEW 1: PUBLIC INTERFACE (Clean, Minimalist, Read-Only for Town / Players)
+         ========================================================================= -->
+    <main id="public-view" class="view-container active">
+      <div class="public-grid">
+        
+        <!-- Left Column: Claim, Will & Night Timeline -->
+        <div class="public-left">
+          
+          <!-- Role Claim Banner -->
+          <div class="panel claim-panel">
+            <div class="panel-header-flex">
+              <div>
+                <span class="panel-meta">Claimed Role</span>
+                <h2 id="pub-claimed-role" class="claim-title">Sheriff</h2>
+              </div>
+              <span id="pub-alignment-badge" class="badge badge-town">Town</span>
+            </div>
+            <p id="pub-claim-notes" class="claim-notes">"Providing verified night logs for the Town."</p>
+          </div>
+
+          <!-- Public Will Card -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-scroll"></i> Public Will & Notes</h3>
+            </div>
+            <div id="pub-will-content" class="will-preview markdown-body">
+              <!-- Rendered Markdown Will -->
+            </div>
+          </div>
+
+          <!-- Claimed Night Timeline -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-moon"></i> Night Action History</h3>
+            </div>
+            <div id="pub-timeline-list" class="timeline-list">
+              <!-- Timeline items -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column: Interactive AI Proxy Chat Widget -->
+        <div class="public-right">
+          <div class="panel chat-panel">
+            <div class="chat-header">
+              <div class="agent-avatar">
+                <i class="fa-solid fa-robot"></i>
+              </div>
+              <div>
+                <h3>AI Representative</h3>
+                <span class="agent-status" id="chat-agent-status"><i class="fa-solid fa-circle text-success"></i> Online • Player Representative</span>
+              </div>
+            </div>
+
+            <!-- Identity Gate Screen (Shown until player enters name) -->
+            <div id="chat-identity-gate" class="identity-gate-card">
+              <div class="gate-icon"><i class="fa-solid fa-user-tag"></i></div>
+              <h4>State Your Player Name</h4>
+              <p>Please enter your name to start communicating with the AI Representative.</p>
+              <form id="form-identity-gate" class="gate-form">
+                <input type="text" id="public-visitor-name" placeholder="Enter your player name..." autocomplete="off" required>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-comments"></i> Enter Chat</button>
+              </form>
+            </div>
+
+            <!-- Chat Window Content (Hidden until name is entered) -->
+            <div id="chat-window-content" style="display: none; flex-direction: column; flex: 1;">
+              <!-- Quick Suggestions -->
+              <div class="quick-chips">
+                <button type="button" class="chip-btn" data-question="What is your role claim?">Role Claim</button>
+                <button type="button" class="chip-btn" data-question="What did you do last night?">Last Night</button>
+                <button type="button" class="chip-btn" data-question="Who do you suspect?">Suspects</button>
+                <button type="button" class="chip-btn" data-question="Can you summarize your will?">Will Summary</button>
+              </div>
+
+              <!-- Chat Message Stream -->
+              <div class="chat-box" id="public-chat-stream">
+                <div class="message msg-bot">
+                  <div class="msg-bubble">
+                    Hello! I am the AI representative for this player. Feel free to ask me about their public Will, night action history, or claims.
+                  </div>
+                  <span class="msg-time">Just now</span>
+                </div>
+              </div>
+
+              <!-- Input Bar -->
+              <div class="chat-input-bar">
+                <input type="text" id="public-chat-input" placeholder="Type your question..." autocomplete="off">
+                <button type="button" class="btn btn-primary btn-icon" id="btn-send-public-chat" title="Send Message"><i class="fa-solid fa-arrow-up"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- =========================================================================
+         VIEW 2: ADMIN COMMAND CENTER (Unlocked via ?edit=SECRET_KEY)
+         ========================================================================= -->
+    <main id="admin-view" class="view-container">
+      
+      <!-- Top Overview Bar -->
+      <div class="admin-top-bar">
+        <div class="stat-card">
+          <span class="stat-label">Claimed Role (Public)</span>
+          <h3 id="adm-stat-claimed">Sheriff</h3>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">True Secret Role</span>
+          <h3 id="adm-stat-true" class="text-accent">Sheriff</h3>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Player Inquiries Logged</span>
+          <h3 id="adm-stat-inquiries">0</h3>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">AI Memory Context</span>
+          <span class="status-pill pill-active"><i class="fa-solid fa-brain"></i> Active & Persisted</span>
+        </div>
+      </div>
+
+      <!-- Admin Tabs Navigation -->
+      <div class="admin-nav-tabs">
+        <button class="admin-tab active" data-target="admin-tab-knowledge">
+          <i class="fa-solid fa-database"></i> Real Information & Strategy Vault
+        </button>
+        <button class="admin-tab" data-target="admin-tab-inbox">
+          <i class="fa-solid fa-inbox"></i> Live Player Chat History <span class="badge-count" id="inbox-count-badge">0</span>
+        </button>
+        <button class="admin-tab" data-target="admin-tab-logs">
+          <i class="fa-solid fa-moon"></i> Night Actions & Parser
+        </button>
+        <button class="admin-tab" data-target="admin-tab-settings">
+          <i class="fa-solid fa-gear"></i> Settings & Keys
+        </button>
+      </div>
+
+      <!-- TAB 1: REAL INFORMATION & STRATEGY VAULT -->
+      <div class="admin-tab-pane active" id="admin-tab-knowledge">
+        <div class="grid-2col">
+          
+          <!-- Left: Real Info / Secret AI Context -->
+          <div class="panel highlight-panel">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-user-secret"></i> Real Information (Secret AI Brain Memory)</h3>
+            </div>
+            <p class="panel-desc">Everything typed here is <strong>persistently remembered by your AI Agent</strong> during player inquiries to maintain your strategy, alibi, and true game context.</p>
+
+            <form id="form-real-info">
+              <div class="form-row">
+                <div class="form-group col-6">
+                  <label>True Secret Role</label>
+                  <input type="text" id="adm-true-role" placeholder="e.g. Godfather / Medusa / Sheriff">
+                </div>
+                <div class="form-group col-6">
+                  <label>Claimed Role (Public Facade)</label>
+                  <input type="text" id="adm-claimed-role" placeholder="e.g. Sheriff">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Alignment</label>
+                <select id="adm-alignment">
+                  <option value="Town">Town (Good)</option>
+                  <option value="Mafia">Mafia (Evil)</option>
+                  <option value="Coven">Coven (Evil)</option>
+                  <option value="Vampire">Vampire (Evil)</option>
+                  <option value="Neutral">Neutral</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Real Game Context & Strategy Directives for AI</label>
+                <textarea id="adm-strategy-notes" rows="4" placeholder="Tell your AI agent the real truth and strategic instructions (e.g. 'I am Godfather claiming Sheriff. Defend Player B, push suspicion on Player C, never reveal Mafia chat details')."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Save Real Information</button>
+            </form>
+          </div>
+
+          <!-- Right: Public Will Editor -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-pen-to-square"></i> Public Will Editor (Markdown)</h3>
+            </div>
+            <form id="form-will-editor">
+              <div class="form-group">
+                <textarea id="adm-will-markdown" rows="12" placeholder="Type your public Will here in Markdown..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-secondary"><i class="fa-solid fa-arrows-rotate"></i> Update Public Will</button>
+            </form>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- TAB 2: LIVE PLAYER CHAT HISTORY (INBOX) -->
+      <div class="admin-tab-pane" id="admin-tab-inbox">
+        <div class="panel">
+          <div class="panel-header-flex">
+            <div>
+              <h3><i class="fa-solid fa-comments"></i> Visitor & Player Chat Logs</h3>
+              <p class="panel-desc">Complete record of every question players have asked your AI agent.</p>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-outline btn-sm" id="adm-btn-export-chat"><i class="fa-solid fa-download"></i> Export JSON</button>
+              <button class="btn btn-danger btn-sm" id="adm-btn-clear-chat"><i class="fa-solid fa-trash"></i> Clear History</button>
+            </div>
+          </div>
+
+          <!-- Full Chat History Table / Feed -->
+          <div id="admin-chat-logs-feed" class="inbox-feed">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: NIGHT ACTIONS & BULLETIN PARSER -->
+      <div class="admin-tab-pane" id="admin-tab-logs">
+        <div class="grid-2col">
+          
+          <!-- Smart Bulletin Parser -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-wand-magic-sparkles"></i> Paste Night Bulletin</h3>
+            </div>
+            <p class="panel-desc">Paste raw night results from Gods or team chats. The system parses and logs it automatically.</p>
+            <textarea id="adm-smart-bulletin" rows="4" placeholder="e.g. N1: Checked Player A. They were innocent."></textarea>
+            <button class="btn btn-secondary btn-sm" id="adm-btn-parse-bulletin"><i class="fa-solid fa-bolt"></i> Auto-Parse & Add</button>
+          </div>
+
+          <!-- Manual Action Form -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-plus"></i> Add Night Action</h3>
+            </div>
+            <form id="form-adm-add-night">
+              <div class="form-row">
+                <div class="form-group col-4">
+                  <label>Night</label>
+                  <input type="text" id="adm-night-num" placeholder="N1" required>
+                </div>
+                <div class="form-group col-8">
+                  <label>Target Player</label>
+                  <input type="text" id="adm-night-target" placeholder="Player Name">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group col-6">
+                  <label>Action</label>
+                  <input type="text" id="adm-night-action" placeholder="Check / Heal" required>
+                </div>
+                <div class="form-group col-6">
+                  <label>Result</label>
+                  <input type="text" id="adm-night-result" placeholder="Innocent / Suspicious">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-save"></i> Add Entry</button>
+            </form>
+          </div>
+
+        </div>
+
+        <!-- Log List -->
+        <div class="panel" style="margin-top: 1rem;">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-list-check"></i> Existing Night Log Entries</h3>
+          </div>
+          <div id="adm-night-list-table" class="log-table">
+            <!-- Table rows -->
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: SETTINGS & KEYS -->
+      <div class="admin-tab-pane" id="admin-tab-settings">
+        <div class="grid-2col">
+          
+          <div class="panel">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-key"></i> Gemini API Key</h3>
+            </div>
+            <div class="form-group">
+              <input type="password" id="adm-api-key" placeholder="AIzaSy...">
+            </div>
+            <button class="btn btn-primary btn-sm" id="adm-btn-save-key"><i class="fa-solid fa-check"></i> Save Key</button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-share-nodes"></i> Team Share Links</h3>
+            </div>
+            <div class="form-group">
+              <label>Secret Admin Link (Full Edit & Chat Logs)</label>
+              <div class="input-copy-group">
+                <input type="text" id="adm-secret-url" readonly>
+                <button class="btn btn-outline btn-sm" id="adm-btn-copy-secret"><i class="fa-solid fa-copy"></i> Copy</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Global Toast Notification -->
+    <div id="toast" class="toast">
+      <i class="fa-solid fa-circle-check"></i> <span id="toast-msg">Updated</span>
+    </div>
+
+  </div>
+
+  <script src="ai_engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

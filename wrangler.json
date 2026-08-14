@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "enigmafia",
+  "pages_build_output_dir": "./public",
+  "compatibility_date": "2024-08-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "enigmafia-db",
+      "database_id": "d93cfa29-2ab1-4f48-8533-1bd93b3617e1"
+    }
+  ]
+}
